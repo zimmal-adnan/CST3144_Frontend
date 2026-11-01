@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <title>After School Classes</title>
+        <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+        
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Coiny&family=Concert+One&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+
+        <link rel="stylesheet" href="index.css">
+    </head>
+
+    <body>
+        <div id = "app"> 
+
+            <hr class = "outerLine" v-if="showCourse">
+            <hr class = "innerLine" v-if="showCourse">
+            <header v-if="showCourse">  
+                    <h1 v-text="sitename"></h1>
+                    <h2 id = "subheading">Explore a wide variety of after-school classes to unveil your child's true potential!</h2>    
+            </header>
+            <hr class = "outerLine" v-if="showCourse">
+            <hr class = "innerLine" v-if="showCourse">
+
+            <main>
+                <button class = "shoppingCartButton" v-on:click="showCheckout" v-if="canCheckout">{{cartItemCount}}<span class = "fa-solid fa-cart-shopping"></span> Shopping Cart </button>
+                <button class = "shoppingCartButtonDisabled" disabled = "disabled" v-else><span class = "fa-solid fa-cart-shopping"></span> Shopping Cart </button>
+                
+                <section class="mainSection" v-if="showCourse">
+                    <div class = "mainCourses">
+                        <p class = "selectSection">
+                            <select v-model="sortOption" class = "sortSelect">
+                                <option disabled value="">Sort</option>
+                                <option value="subject">Subject</option>
+                                <option value="price">Price</option>
+                            </select>
+                            <select class = "optionSelect" v-if="sortOption" v-model="sortOrder" v-on:change="sortCourses">
+                                <option disabled value="">Order</option>
+                                <option value="ascending">Ascending</option>
+                                <option value="descending">Descending</option>
+                            </select>
+                        </p>
+
+                        <div class = "courseBox">
+                            <div v-for="course in courses" class = "courseCard">
+                                
+                                <img v-bind:src="course.image" height = "150">
+                                <h2 v-text="course.subject"></h2>
+                                <p>{{course.description}}</p>
+                                <p>Location: <span v-html="course.location"></span></p>
+                                <p>Price: {{course.price}}</p>
+                                <p>Available Space: {{course.availableSpace}} </p>
+
+                                <div class = "addToCartButtonClass">
+                                    <button class = "addToCartButton" v-on:click="addToCart(course)" v-if="canAddToCart(course)">Add to Cart</button>
+                                    <button class = "addToCartButtonDisabled" disabled = "disabled" v-else>Add to Cart</button>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </section>
+                
+                
+
+
+               <div class = "checkoutPage" v-else>
+                    <h2>Checkout Page for Customer</h2>
+
+                    <p>
+                        <strong>First Name:</strong>
+                        <input v-model.trim="order.firstName" title="Enter first name..."/>
+                        <span v-if="order.firstName && !checkName(order.firstName)">Letters only!</span>
+                    </p>
+                    <p>
+                        <strong>Last Name:</strong>
+                        <input v-model.trim="order.lastName" title="Enter last name..."/>
+                        <span v-if="order.lastName && !checkName(order.lastName)">Letters only!</span>
+                    </p>
+                     <p>
+                        <strong>Phone:</strong>
+                        <input v-model.trim="order.phone" title="Enter phone number..."/>
+                        <span v-if="order.phone && !checkPhone(order.phone)">Please enter a valid phone number</span>
+                    </p>
+
+                    <section class = "orderSection">
+                        <h2>Order Information</h2>
+
+                        <section class = "detailSection">
+                            <hr/>
+                            <p>First Name: {{order.firstName}}</p>
+                            <hr/>
+                        </section>
+                        
+                        <section class = "detailSection">
+                            <hr/>
+                            <p>Last Name: {{order.lastName}}</p>
+                            <hr/>
+                        </section>
+                        
+                        <section class = "detailSection">
+                            <hr/>
+                            <p>Phone Number: {{order.phone}}</p>
+                            <hr/>
+                        </section>
+                        
+                        <section class = "detailSection">
+                            <hr/>
+                            <h3>Your Cart</h3>
+                            <hr style = "width: 15em; margin: -0.5em 1em; border: none; border-top: 2px solid #BFB978;"/>
+                            <ul>
+                                <li v-for="course in cart">
+                                    {{course.subject}}
+                                    <button v-on:click = "removeCourse(course)">Remove</button>
+                                </li>
+                            </ul>
+                            <hr/>
+                        </section>
+                        
+                    </section>
+                
+                    <div class = "checkoutPageButtonClass">
+                        <button class = "checkoutPageButton" v-on:click="submitForm" v-if="checkoutVisible">CHECKOUT</button>
+                        <button class = "checkoutPageButtonDisabled" disabled = "disabled" v-else>CHECKOUT</button>
+                    </div>
+                    
+                </div>
+                
+            </main>
+        </div>
+        <script type = "text/javascript">
+            let webstore = new Vue({
+                el: '#app',
+                data: {
+                    sitename: "The Extra Hour",
+                    courses: [
+                        {
+                            id: 1,
+                            image: "images/placeholder.jpg",
+                            category: 'Physical Activity',
+                            subject: 'Swimming',
+                            description: "Is that a fish? Is that a dolphin? No! That is your little one zooming through our crystal clear pools! Make your child the next Michael Phelps by joining our swimming classes!",
+                            location: "<b>Tower House Street, Leeds, United Kingdom</b>",
+                            price: "£15 / week",
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 2,
+                            image: "images/placeholder.jpg",
+                            category: 'Physical Activity',
+                            subject: 'Dancing',
+                            description: "Bring out your child's elegance as they grace the stage with their presence! Enroll your little one to our dance classes where they will be trained to shine with our most professional coaches.",
+                            location: "<b>2 Riverside Way, Leeds, United Kingdom</b>",
+                            price: "£10 / week",
+                            availableSpace: 5,
+
+                        },
+                        {
+                            id: 3,
+                            image: "images/placeholder.jpg",
+                            category: 'Physical Activity',
+                            subject: 'Gymnastics',
+                            description: "Watch your little one soar through the air! Improve your child's flexibility, strength and coordination with professional coaches and trainers. Unlock your child's true potential by signing up to our gymnastics classes today!",
+                            location: "<b>63 Main Street, Leeds, United Kingdom</b>",
+                            price: "£15 / week",
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 4,
+                            image: "images/placeholder.jpg",
+                            category: 'Physical Activity',
+                            subject: 'Martial Arts',
+                            description: "Have your little one be your small bodyguard! Learn self defense techniques and basic Kung Fu from professional Chinese Masters. Sign up TODAY!",
+                            location: "<b>403 Meanwood Road, Leeds, United Kingdom</b>",
+                            price: '£20 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 5,
+                            image: "images/placeholder.jpg",
+                            category: 'STEM',
+                            subject: 'Coding',
+                            description: "Introduce your child to a world of infinite possibilities. Our coding classes prepares your child to be the next computer genius with engaging quizzes, games and projects for them to do! Register now!",
+                            location: "<b>126 Hamilton Road, Birmingham, United Kingdom</b>",
+                            price: '£25 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 6,
+                            image: "images/placeholder.jpg",
+                            category: 'STEM',
+                            subject: 'Robotics',
+                            description: "Learn how to make your own talking robot friend! Enroll your little one into our robotics classes where experts will provide them hands-on training!",
+                            location: "<b>152 Boulton Road, Birmingham, United Kingdom</b>",
+                            price: '£30 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 7,
+                            image: "images/placeholder.jpg",
+                            category: 'STEM',
+                            subject: 'Science',
+                            description: "Ready for your child to launch the next scientific breakthrough? Reserve their spot in our science classes today!",
+                            location: "<b>3 Lexington Gardens, Birmingham, United Kingdom</b>",
+                            price: '£20 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 8,
+                            image: "images/placeholder.jpg",
+                            category: 'STEM',
+                            subject: 'Maths',
+                            description: "A human calculator?! That is exactly what your child will become after registering with our Mathematics classes from renowned teachers around the world!",
+                            location: "<b>136 Suffolk Street Queensway, Birmingham, United Kingdom</b>",
+                            price: '£10 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 9,
+                            image: "images/placeholder.jpg",
+                            category: 'Literacy',
+                            subject: 'Language',
+                            description: "Hola! Bonjour! Hala! Equip your little one with the ability to communicate with anyone from around the world! Sign up to one of our highly-recognised language classes with professional native-speakers and teachers!",
+                            location: "<b>430 Cable Street, London, United Kingdom</b>",
+                            price: '£30 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 10,
+                            image: "images/placeholder.jpg",
+                            category: 'Literacy',
+                            subject: 'Creative Writing',
+                            description: "Allow us to help your child express their dreams and fantasies into words and captivate readers with their bedazzling imagination. Enroll your little one in our creative writing classes today!",
+                            location: "<b>406 Wickham Lane, London, United Kingdom</b>",
+                            price: '£10 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 11,
+                            image: "images/placeholder.jpg",
+                            category: 'Literacy',
+                            subject: 'Journaling',
+                            description: "Exhausted from school? Overthinking? Let the ink on the page convey your little one's thoughts. Join our journaling classes where we offer the best techniques to set your mind free!",
+                            location: "<b>159 Druid Street, London, United Kingdom</b>",
+                            price: '£10 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 12,
+                            image: "images/placeholder.jpg",
+                            category: 'Literacy',
+                            subject: 'Tutoring',
+                            description: "Distractions, distractions and more distractions! Your little one just cannot seem to sit and do their homework. But don't fret! Register your child for our tutoring classes where expert teachers ensure your child stays concentrated and delivers the best results in their studies!",
+                            location: "<b>200 Pentionville Road, London, United Kingdom</b>",
+                            price: '£20 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 13,
+                            image: "images/placeholder.jpg",
+                            category: 'Creative Arts',
+                            subject: 'Theatre',
+                            description: "The world's next big Hollywood star is just one step away from immersing themselves in the spotlight! Sign your little one up for our grand theatre classes today!",
+                            location: "<b>408 Websters Land, Edinburgh, United Kingdom</b>",
+                            price: '£25 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 14,
+                            image: "images/placeholder.jpg",
+                            category: 'Creative Arts',
+                            subject: 'Painting',
+                            description: "Allow your child to freely express their feelings and emotions into a colorful array on a canvas. Sign up for our painting classes now!",
+                            location: "<b>Downfield Place, Edinburgh, United Kingdom</b>",
+                            price: '£15 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 15,
+                            image: "images/placeholder.jpg",
+                            category: 'Creative Arts',
+                            subject: 'Music',
+                            description: "Present your little one with the opportunity to become the world's next Beethovan! Enroll in our music classes today where we offer a wide variety of lessons for any instrument of your child's choice!",
+                            location: "<b>14 High Street, Edinburgh, United Kingdom</b>",
+                            price: '£25 / week',
+                            availableSpace: 5,
+                        },
+                        {
+                            id: 16,
+                            image: "images/placeholder.jpg",
+                            category: 'Creative Arts',
+                            subject: 'Animation',
+                            description: "What better way to display your child's creativity than encouraging them to bring their drawings to life! Sign up for our animation classes today taught by highly-expertised teachers in the field!",
+                            location: "<b>Belgrave Crescent, Edinburgh, United Kingdom</b>",
+                            price: '£30 / week',
+                            availableSpace: 5,
+                        }
+                                   
+                    ],
+
+                    sortOption: '',
+                    sortOrder: '',
+                   
+                    order: {
+                        firstName: '',
+                        lastName: '',
+                        phone: '',
+                    },
+
+                    showCourse: true,
+                    cart: []    
+                },
+                methods: {
+                    addToCart(course) {
+                        this.cart.push(course);
+                        course.availableSpace -= 1;
+                    },
+                    canAddToCart(course){
+                        return course.availableSpace > 0;
+                    },
+                    showCheckout(){
+                        this.showCourse = this.showCourse ? false: true;
+                    },
+
+                    removeCourse(course){
+                        this.cart.pop(course);
+                        course.availableSpace += 1;
+
+                        if(this.cart.length == 0){
+                            this.showCourse = true;
+                        }
+                    },
+
+                    checkPhone(value){
+                        return /^[0-9]+$/.test(value);
+                    },
+                    checkName(value){
+                        return /^[A-Za-z]+$/.test(value);
+                    },
+
+                    submitForm(){
+                        alert("Order Submitted!")
+                    },
+                    
+                    sortPrice(){
+                        this.courses.sort((a,b) => {
+                            let priceA = parseFloat(a.price.replace('£', ''));
+                            let priceB = parseFloat(b.price.replace('£', ''));
+
+                            if (this.sortOrder == 'ascending') {
+                                return priceA - priceB;
+                            } 
+                            else {
+                                return priceB - priceA;
+                            }
+                        });
+                    },
+
+                    sortSubject(){
+                        this.courses.sort((a,b) => {
+                            let fa = a.subject.toLowerCase();
+                            let fb = b.subject.toLowerCase();
+
+                            if(this.sortOrder == 'ascending'){
+                                if (fa < fb) {
+                                    return -1;
+                                }
+                                if (fa > fb) {
+                                    return 1;
+                                }
+                                return 0;
+                            }
+
+                            else {
+                                if (fa < fb) {
+                                    return 1;
+                                }
+                                if (fa > fb) {
+                                    return -1;
+                                }
+                                return 0;
+                            }
+                        });
+                    },
+
+                    sortCourses() {
+                        if (this.sortOption == 'subject') {
+                            this.sortSubject();
+                        }
+
+                        if (this.sortOption == 'price') {
+                            this.sortPrice();
+                        }
+                    }
+                },
+
+
+                computed: {
+                    cartItemCount(){
+                        return this.cart.length || "";
+                    },
+                    canCheckout(){
+                        return this.cart.length > 0;
+                    },
+                    checkoutVisible(){
+                        return this.checkName(this.order.firstName) && this.checkName(this.order.lastName) && this.checkPhone(this.order.phone);
+                    },
+  
+                }
+            });  
+            
+        </script>
+    </body>
+</html>
