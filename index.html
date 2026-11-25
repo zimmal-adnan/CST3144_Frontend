@@ -55,7 +55,7 @@
                         <div class = "lessonBox">
                             <div v-for="lesson in lessons" class = "lessonCard">
                                 
-                                <img class = "lessonImage" v-bind:src="lesson.image">
+                                <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
                                 <h2 v-text="lesson.subject"></h2>
                                 <p>{{lesson.description}}</p>
                                 <p>Location: <span v-html="lesson.location"></span></p>
@@ -175,7 +175,7 @@
             let webstore = new Vue({
                 el: '#app',
                 data: {
-                    
+                    backendURL: "http://localhost:3000",
                     sitename: "The Extra Hour",
                     searchQuery: '',
                     lessons: [],
