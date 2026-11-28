@@ -25,7 +25,7 @@
             <hr class = "outerLine" v-if="showlesson">
             <hr class = "innerLine" v-if="showlesson">
 
-            <div class="searchBar">
+            <div class="searchBar" v-if="showlesson">
                 <span class="fa-solid fa-magnifying-glass"></span>
                 <input class = "lessonSearch" v-model="searchQuery" @input = "fetchLessons" placeholder="Enter lesson..."> 
 
