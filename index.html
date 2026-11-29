@@ -38,14 +38,12 @@
                 <section class="mainSection" v-if="showlesson">
 
                     <div class = "searchTeacher">
-
                         <select v-model="selectedTeacher" @change="filterTeachers">
                             <option disabled value="">Find Teacher</option>
                             <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
                                 {{teacher.firstName}} {{teacher.lastName}}
                             </option>
-                        </select>
-                        
+                        </select>        
                     </div>
 
                     <div class = "mainlessons">
@@ -69,6 +67,7 @@
                                 
                                 <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
                                 <h2 v-text="lesson.subject"></h2>
+                                <p>Teacher: {{teacherName(lesson.teacherId)}}</p>
                                 <p>{{lesson.description}}</p>
                                 <p>Location: <span v-html="lesson.location"></span></p>
                                 <p>Price: {{lesson.price}}</p>
@@ -355,6 +354,16 @@
                         }
                         const response = await fetch(`http://localhost:3000/teachers/${this.selectedTeacher}/lessons`);
                         this.lessons = await response.json();
+                    },
+
+                    teacherName(teacherId){
+                        const teacher = this.teachers.find(teacher => teacher.id === teacherId);
+
+                        if (teacher){
+                            return `${teacher.firstName} ${teacher.lastName}`
+                        } else {
+                            return `Unknown`
+                        }
                         
                     },
                     
