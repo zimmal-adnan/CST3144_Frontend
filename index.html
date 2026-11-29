@@ -36,6 +36,18 @@
                 <button class = "shoppingCartButtonDisabled" disabled = "disabled" v-else><span class = "fa-solid fa-cart-shopping"></span> Shopping Cart </button>
                 
                 <section class="mainSection" v-if="showlesson">
+
+                    <div class = "searchTeacher">
+
+                        <select v-model="selectedTeacher" @change="filterTeachers">
+                            <option disabled value="">Find Teacher</option>
+                            <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
+                                {{teacher.firstName}} {{teacher.lastName}}
+                            </option>
+                        </select>
+                        
+                    </div>
+
                     <div class = "mainlessons">
                         <p class = "selectSection">
                             <select v-model="sortOption" class = "sortSelect">
@@ -179,6 +191,8 @@
                     sitename: "The Extra Hour",
                     searchQuery: '',
                     lessons: [],
+                    teachers: [],
+                    selectedTeacher: "",
                     sortOption: '',
                     sortOrder: '',
                    
@@ -330,6 +344,18 @@
                     async fetchLessons(){
                         const response = await fetch(`http://localhost:3000/lessons?search=${encodeURIComponent(this.searchQuery)}`);
                         this.lessons = await response.json();
+                        
+                    },
+                    
+
+                    async filterTeachers(){
+                        if(this.selectedTeacher === ""){
+                            this.fetchLessons();
+                            return;
+                        }
+                        const response = await fetch(`http://localhost:3000/teachers/${this.selectedTeacher}/lessons`);
+                        this.lessons = await response.json();
+                        
                     },
                     
 
@@ -404,8 +430,11 @@
                 
                 //fetch from backend
                 async created() {
-                    const response = await fetch('http://localhost:3000/lessons');
-                    this.lessons = await response.json();
+                    const lessonResponse = await fetch('http://localhost:3000/lessons');
+                    this.lessons = await lessonResponse.json();
+
+                    const teacherResponse = await fetch('http://localhost:3000/teachers');
+                    this.teachers = await teacherResponse.json();
                 },
                 
             });  
