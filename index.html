@@ -193,7 +193,7 @@
             let webstore = new Vue({
                 el: '#app',
                 data: {
-                    backendURL: "http://localhost:3000",
+                    backendURL: "https://M00988347-after-school.onrender.com",
                     sitename: "The Extra Hour",
                     searchQuery: '',
                     lessons: [],
@@ -349,7 +349,7 @@
                     },
                     
                     async fetchLessons(){
-                        const response = await fetch(`http://localhost:3000/lessons?search=${encodeURIComponent(this.searchQuery)}`);
+                        const response = await fetch(`${this.backendURL}/lessons?search=${encodeURIComponent(this.searchQuery)}`);
                         this.lessons = await response.json();
                         
                     },
@@ -360,7 +360,7 @@
                             this.fetchLessons();
                             return;
                         }
-                        const response = await fetch(`http://localhost:3000/teachers/${this.selectedTeacher}/lessons`);
+                        const response = await fetch(`${this.backendURL}/teachers/${this.selectedTeacher}/lessons`);
                         this.lessons = await response.json();
                     },
 
@@ -385,7 +385,7 @@
                         };
 
                         try {
-                            const response = await fetch('http://localhost:3000/orders', {
+                            const response = await fetch(`${this.backendURL}/orders`, {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
                                 body: JSON.stringify(newOrder)
@@ -398,7 +398,7 @@
                             for(const lesson of this.cart){
                                 const updatedSpace = lesson.availableSpace;
 
-                                const updatedResponse = await fetch(`http://localhost:3000/lessons/${lesson._id}`, {
+                                const updatedResponse = await fetch(`${this.backendURL}/lessons/${lesson._id}`, {
                                     method: 'PUT',
                                     headers: {'Content-Type': 'application/json'},
                                     body: JSON.stringify({availableSpace: updatedSpace})
@@ -445,10 +445,10 @@
                 
                 //fetch from backend
                 async created() {
-                    const lessonResponse = await fetch('http://localhost:3000/lessons');
+                    const lessonResponse = await fetch(`${this.backendURL}/lessons`);
                     this.lessons = await lessonResponse.json();
 
-                    const teacherResponse = await fetch('http://localhost:3000/teachers');
+                    const teacherResponse = await fetch(`${this.backendURL}/teachers`);
                     this.teachers = await teacherResponse.json();
                 },
                 
