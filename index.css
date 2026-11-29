@@ -58,23 +58,38 @@ header{
     background-repeat: no-repeat;
 }
 
-.selectSection{
+.filterSection {
     display: flex;
-    justify-content: left;
-    gap: 0.6em;
-    padding: 0;
-    margin: 0em 3.3em;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 3.3em;
+    width: auto;
 }
 
-.sortSelect, .optionSelect{
+.teacherSelect{ 
+    color:  #4E5C38;
+    border: 2.5px solid #4E5C38;
+    background-color: #C0BB79;
+}
+
+.searchTeacher, 
+.selectSection{
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0;
+    margin: 0em;
+}
+
+.sortSelect, .optionSelect, .teacherSelect{
     appearance: none;
     -webkit-appearance: none;
     margin-top: 1em;
     cursor: pointer;
     font-family: "Sour Gummy", sans-serif;
     font-weight: 800;
-    font-size: 1.1em;
-    padding: 0.5em 1.8em 0.5em 0.8em;
+    font-size: 1em;
+    padding: 0.4em 1.8em 0.4em 0.8em;
     border-radius: 0.8em;
 
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234E5C38' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -88,6 +103,7 @@ header{
     border: 2.5px solid #4E5C38;
     background-color: #C0BB79;
 }
+
 .optionSelect{
     color:#4E5C38;
     border: 2px solid #4E5C38;
@@ -153,7 +169,7 @@ header{
 }
 
 .lessonSearch{
-    width: 90%;
+    width: 80%;
     font-family: "Sour Gummy", sans-serif;
     font-size: 1em;
     background-color: #F6ECC3;
