@@ -27,8 +27,7 @@
 
             <div class="searchBar" v-if="showlesson">
                 <span class="fa-solid fa-magnifying-glass"></span>
-                <input class = "lessonSearch" v-model="searchQuery" @input = "fetchLessons" placeholder="Enter lesson..."> 
-
+                <input class = "lessonSearch" v-model="searchQuery" v-on:input = "fetchLessons" placeholder="Enter lesson..."> 
             </div>
 
             <main>
@@ -39,7 +38,7 @@
 
                     <div class = "filterSection">
                         <div class = "searchTeacher">
-                            <select class = "teacherSelect" v-model="selectedTeacher" @change="filterTeachers">
+                            <select class = "teacherSelect" v-model="selectedTeacher" v-on:change="filterTeachers">
                                 <option disabled value="">Find Teacher</option>
                                 <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
                                     {{teacher.firstName}} {{teacher.lastName}}
@@ -169,12 +168,14 @@
                             <hr/>
                             <h3>Your Cart <span class = "fa-solid fa-cart-shopping" style = "font-size: 0.9em;"></span> </h3>
                             <hr style = "width: 15em; margin: -0.5em 1em; border: none; border-top: 2px solid #BFB978;"/>
+
                             <ul>
                                 <li v-for="lesson in cart">
                                     {{lesson.subject}}
                                     <button v-on:click = "removelesson(lesson)"><span class = "fa-solid fa-x" style = "color: white; padding-top: 0.2em;"></span></button>
                                 </li>
                             </ul>
+
                             <hr/>
                         </section>
                         
@@ -194,6 +195,7 @@
                 el: '#app',
                 data: {
                     backendURL: "https://M00988347-after-school.onrender.com",
+                    
                     sitename: "The Extra Hour",
                     searchQuery: '',
                     lessons: [],
