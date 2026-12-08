@@ -117,7 +117,7 @@
                         </p>
                         <p>
                             <strong>City</strong>
-                            <select id="city" v-model="order.city">
+                            <select id="city" v-model="order.city" style = "border: 3px solid #BFB978;">
                                 <option disabled value="">Select your city</option>
                                 <option value="London">London</option>
                                 <option value="Manchester">Manchester</option>
@@ -170,7 +170,7 @@
                             <div class = "mainlessons">
                                 <div class = "lessonBox">
 
-                                    <div v-for="lesson in cart" :key="lesson._id" class = "lessonCard">
+                                    <div v-for="lesson in cart" :key="lesson._id" class = "lessonCard" style = "font-size: 0.9em;">
 
                                         <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
 
@@ -186,12 +186,12 @@
 
                                         <p>Amount Bought: {{lesson.quantity}}</p>
 
-                                        <div class = "addToCartButtonClass">
-                                            <button class="addToCartButton" v-on:click="removeOne(lesson)">
+                                        <div class = "addToCartButtonClass" style = "gap: 1em;">
+                                            <button class="deleteButton" v-on:click="removeOne(lesson)" style = "padding: 0.5em 0.8em; border-radius: 0.5em;">
                                                 Delete One
                                             </button>
 
-                                            <button class="addToCartButton" v-on:click="removeAll(lesson)">
+                                            <button class="deleteButton" v-on:click="removeAll(lesson)" style = "padding: 0.5em 0.8em; border-radius: 0.5em;">
                                                 Delete All
                                             </button>
                                         </div>
@@ -495,7 +495,7 @@
                     canCheckout(){
                         return this.cart.length > 0;
                     },
-                    
+
                     checkoutVisible(){
                         return this.checkName(this.order.firstName) && 
                         this.checkName(this.order.lastName) && 

@@ -217,7 +217,7 @@ header{
 }
 
 .addToCartButton, .addToCartButtonDisabled, 
-.checkoutPageButton, .checkoutPageButtonDisabled{
+.checkoutPageButton, .checkoutPageButtonDisabled, .deleteButton{
     padding: 0.5em 2em;
     font-family: "Sour Gummy", sans-serif;
     font-weight: 800;
@@ -241,6 +241,13 @@ header{
 .addToCartButton, .addToCartButtonDisabled{
     font-size: 1em;
 }
+
+.deleteButton{
+    background-color: rgb(186, 4, 4);
+    color: rgb(255, 255, 255);
+    font-size: 1em;
+}
+
 
 .checkoutPageButton, .checkoutPageButtonDisabled{
     width: 20em;
