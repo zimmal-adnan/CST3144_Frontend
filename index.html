@@ -421,13 +421,19 @@
                     },
                     
                     async submitForm(){
+                        let lessonIds = [];
+                        for (const lesson of this.cart) {
+                            for (let i = 0; i < lesson.quantity; i++) {
+                                lessonIds.push(lesson._id);
+                            }
+                        }
 
                         const newOrder = {
                             name: this.order.firstName + " " + this.order.lastName,
                             email: this.order.email,
                             phone: this.order.phone,
                             city: this.order.city,
-                            lessonIds: this.cart.map(lesson => lesson._id),
+                            lessonIds: lessonIds,
                         };
 
                         try {
