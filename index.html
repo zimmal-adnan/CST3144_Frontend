@@ -215,21 +215,24 @@
                 
             </main>
         </div>
-        <script type = "text/javascript">
-            let webstore = new Vue({
-                el: '#app',
-                data: {
+        <script type = "text/javascript"> 
+            //creates Vue.js application and defines the data that the frontend will use    
+            let webstore = new Vue({ //creates a new Vue instance. Vue manages the data and behaviour of the frontend
+                el: '#app', //tells which HTML element Vue should be mounted on
+                data: { //contains variables used by the Vue application
                     backendURL: "https://M00988347-after-school.onrender.com",
                     
                     sitename: "The Extra Hour",
+
+                    //Vue automatically updates the HTML when the data changes
                     searchQuery: '',
                     lessons: [],
                     teachers: [],
                     selectedTeacher: "",
                     sortOption: '',
                     sortOrder: '',
-                   
-                    order: {
+                    
+                    order: { //when customer fills in the form, Vue will update these values
                         firstName: '',
                         lastName: '',
                         email: '',
@@ -240,8 +243,13 @@
                     showlesson: true,
                     cart: []    
                 },
+                //contains functions that control what the frontend does
+                //this is the current Vue instance so we can access the data variables
                 methods: {
+
+                    //adds a lesson to the shopping cart
                     addToCart(lesson) {
+
                         let existingLesson = this.cart.find(item => item._id === lesson._id);
 
                         if (existingLesson) {
@@ -421,19 +429,16 @@
                     },
                     
                     async submitForm(){
-                        let lessonIds = [];
-                        for (const lesson of this.cart) {
-                            for (let i = 0; i < lesson.quantity; i++) {
-                                lessonIds.push(lesson._id);
-                            }
-                        }
-
                         const newOrder = {
                             name: this.order.firstName + " " + this.order.lastName,
                             email: this.order.email,
                             phone: this.order.phone,
                             city: this.order.city,
-                            lessonIds: lessonIds,
+                            lessons: this.cart.map(lesson => ({
+                                lessonId: lesson._id,
+                                spaces: lesson.quantity
+                            }))
+                            
                         };
 
                         try {
