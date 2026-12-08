@@ -16,6 +16,7 @@
     <body>
         <div id = "app"> 
 
+            
             <hr class = "outerLine" v-if="showlesson">
             <hr class = "innerLine" v-if="showlesson">
             <header v-if="showlesson">  
@@ -39,7 +40,7 @@
                     <div class = "filterSection">
                         <div class = "searchTeacher">
                             <select class = "teacherSelect" v-model="selectedTeacher" v-on:change="filterTeachers">
-                                <option disabled value="">Find Teacher</option>
+                                <option value="">All Teachers</option>
                                 <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
                                     {{teacher.firstName}} {{teacher.lastName}}
                                 </option>
@@ -47,7 +48,7 @@
                         </div>
 
                         <div class = "selectSection">
-                            <select v-model="sortOption" class = "sortSelect">
+                            <select v-model="sortOption" class = "sortSelect" v-on:change="sortLessons">
                                 <option disabled value="">Sort</option>
                                 <option value="subject">Subject</option>
                                 <option value="price">Price</option>
@@ -64,12 +65,9 @@
 
                     
 
-
-                    
-
                     <div class = "mainlessons">
                         <div class = "lessonBox">
-                            <div v-for="lesson in lessons" class = "lessonCard">
+                            <div v-for="lesson in lessons" :key="lesson._id" class = "lessonCard">
                                 
                                 <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
                                 <h2 v-text="lesson.subject"></h2>
@@ -169,12 +167,39 @@
                             <h3>Your Cart <span class = "fa-solid fa-cart-shopping" style = "font-size: 0.9em;"></span> </h3>
                             <hr style = "width: 15em; margin: -0.5em 1em; border: none; border-top: 2px solid #BFB978;"/>
 
-                            <ul>
-                                <li v-for="lesson in cart">
-                                    {{lesson.subject}}
-                                    <button v-on:click = "removelesson(lesson)"><span class = "fa-solid fa-x" style = "color: white; padding-top: 0.2em;"></span></button>
-                                </li>
-                            </ul>
+                            <div class = "mainlessons">
+                                <div class = "lessonBox">
+
+                                    <div v-for="lesson in cart" :key="lesson._id" class = "lessonCard">
+
+                                        <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
+
+                                        <h2 v-text="lesson.subject"></h2>
+
+                                        <p>Teacher: {{teacherName(lesson.teacherId)}}</p>
+
+                                        <p>{{lesson.description}}</p>
+
+                                        <p>Location: <span v-html="lesson.location"></span></p>
+
+                                        <p>Price: {{lesson.price}}</p>
+
+                                        <p>Amount Bought: {{lesson.quantity}}</p>
+
+                                        <div class = "addToCartButtonClass">
+                                            <button class="addToCartButton" v-on:click="removeOne(lesson)">
+                                                Delete One
+                                            </button>
+
+                                            <button class="addToCartButton" v-on:click="removeAll(lesson)">
+                                                Delete All
+                                            </button>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
 
                             <hr/>
                         </section>
@@ -217,23 +242,42 @@
                 },
                 methods: {
                     addToCart(lesson) {
-                        this.cart.push(lesson);
+                        let existingLesson = this.cart.find(item => item._id === lesson._id);
+
+                        if (existingLesson) {
+                            existingLesson.quantity++;
+                        } 
+                        else {
+                            this.$set(lesson, 'quantity', 1);
+                            this.cart.push(lesson);
+                        }
+
                         lesson.availableSpace -= 1;
                     },
 
                     canAddToCart(lesson){
                         return lesson.availableSpace > 0;
                     },
+
                     showCheckout(){
                         this.showlesson = this.showlesson ? false: true;
                     },
 
-                    removelesson(lesson){
+                    removeOne(lesson){
+                        lesson.quantity -= 1;
+                        lesson.availableSpace++;
+                        
+                        if (lesson.quantity === 0) {
+                            this.removeAll(lesson);
+                        }
+                    },
+
+                    removeAll(lesson){
+                        lesson.availableSpace += lesson.quantity;
+
                         const index = this.cart.findIndex(item => item._id === lesson._id);
 
                         this.cart.splice(index, 1);
-
-                        lesson.availableSpace += 1;
 
                         if(this.cart.length == 0){
                             this.showlesson = true;
@@ -249,7 +293,7 @@
                     checkEmail(value){
                         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
                     },
-                    
+
                     sortPrice(){
                         this.lessons.sort((a,b) => {
                             let priceA = parseFloat(a.price.replace('£', ''));
@@ -330,7 +374,7 @@
                                 return 0;
                             }
                         });
-                    },
+                    },     
 
                     sortlessons() {
                         if (this.sortOption == 'subject') {
@@ -377,13 +421,18 @@
                     },
                     
                     async submitForm(){
+                        let totalSpaces = 0;
+                        for (const lesson of this.cart) {
+                            totalSpaces += lesson.quantity;
+                        }
+
                         const newOrder = {
                             name: this.order.firstName + " " + this.order.lastName,
                             email: this.order.email,
                             phone: this.order.phone,
                             city: this.order.city,
                             lessonIds: this.cart.map(lesson => lesson._id),
-                            availableSpace: this.cart.length 
+                            availableSpace: totalSpaces
                         };
 
                         try {
@@ -398,7 +447,7 @@
                             }
 
                             for(const lesson of this.cart){
-                                const updatedSpace = lesson.availableSpace;
+                                const updatedSpace = lesson.availableSpace - lesson.quantity;
 
                                 const updatedResponse = await fetch(`${this.backendURL}/lessons/${lesson._id}`, {
                                     method: 'PUT',
@@ -419,6 +468,9 @@
                             this.order.phone = '';
                             this.order.city = '';
                             this.cart = [];
+                            this.searchQuery = '';
+                            this.selectedTeacher = '';
+                            this.fetchLessons();
 
                             this.showlesson = true;
 
@@ -431,18 +483,26 @@
 
                 computed: {
                     cartItemCount(){
-                        return this.cart.length || "";
+                        let total = 0;
+
+                        for(const lesson of this.cart){
+                            total += lesson.quantity;
+                        }
+
+                        return total || "";
                     },
+
                     canCheckout(){
                         return this.cart.length > 0;
                     },
+                    
                     checkoutVisible(){
                         return this.checkName(this.order.firstName) && 
                         this.checkName(this.order.lastName) && 
                         this.checkEmail(this.order.email) &&
                         this.checkPhone(this.order.phone) &&
                         this.order.city != '';
-                    },
+                    }
                 },
                 
                 //fetch from backend
