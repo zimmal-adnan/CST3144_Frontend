@@ -442,7 +442,7 @@
                             }
 
                             for(const lesson of this.cart){
-                                const updatedSpace = lesson.availableSpace - lesson.quantity;
+                                const updatedSpace = lesson.availableSpace;
 
                                 const updatedResponse = await fetch(`${this.backendURL}/lessons/${lesson._id}`, {
                                     method: 'PUT',
