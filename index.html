@@ -421,10 +421,6 @@
                     },
                     
                     async submitForm(){
-                        let totalSpaces = 0;
-                        for (const lesson of this.cart) {
-                            totalSpaces += lesson.quantity;
-                        }
 
                         const newOrder = {
                             name: this.order.firstName + " " + this.order.lastName,
@@ -432,7 +428,6 @@
                             phone: this.order.phone,
                             city: this.order.city,
                             lessonIds: this.cart.map(lesson => lesson._id),
-                            availableSpace: totalSpaces
                         };
 
                         try {
