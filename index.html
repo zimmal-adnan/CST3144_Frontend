@@ -16,7 +16,6 @@
     <body>
         <div id = "app"> 
 
-            
             <hr class = "outerLine" v-if="showlesson">
             <hr class = "innerLine" v-if="showlesson">
             <header v-if="showlesson">  
@@ -28,6 +27,8 @@
 
             <div class="searchBar" v-if="showlesson">
                 <span class="fa-solid fa-magnifying-glass"></span>
+                <!--v-model connects the input field to the Vue variale (2-way data binding)-->
+                <!--when user has input something, it calls the fetchlessons() method-->
                 <input class = "lessonSearch" v-model="searchQuery" v-on:input = "fetchLessons" placeholder="Enter lesson..."> 
             </div>
 
@@ -38,9 +39,13 @@
                 <section class="mainSection" v-if="showlesson">
 
                     <div class = "filterSection">
+                        <!--allows users to display lessons taught by a specific teacher-->
                         <div class = "searchTeacher">
                             <select class = "teacherSelect" v-model="selectedTeacher" v-on:change="filterTeachers">
                                 <option value="">All Teachers</option>
+                                <!--loops through the teachers array and gives each option a unique identifier-->
+                                <!--:key helps Vue identify each option uniquely for traching when the list changes-->
+                                <!--:value determines what value is stored in selectedTeacherwhen the user selects an option-->
                                 <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
                                     {{teacher.firstName}} {{teacher.lastName}}
                                 </option>
@@ -48,6 +53,7 @@
                         </div>
 
                         <div class = "selectSection">
+                            <!--v-model stores the selected sorting property-->
                             <select v-model="sortOption" class = "sortSelect" v-on:change="sortlessons">
                                 <option disabled value="">Sort</option>
                                 <option value="subject">Subject</option>
@@ -55,6 +61,7 @@
                                 <option value="availableSpace">Space</option>
                                 <option value="location">Location</option>
                             </select>
+                            <!--only displays dropdown is the user has selected a sorting property-->
                             <select class = "optionSelect" v-if="sortOption" v-model="sortOrder" v-on:change="sortlessons">
                                 <option disabled value="">Order</option>
                                 <option value="ascending">Ascending</option>
@@ -67,6 +74,9 @@
 
                     <div class = "mainlessons">
                         <div class = "lessonBox">
+                            <!--loops through the lessons array and creates a card for each lesson-->
+                            <!--:key gives each card a unique key using that lesson's MongoDB _id-->
+                            <!--when lessons array changes, Vue needs to know which lessons have changed, been added or removed-->
                             <div v-for="lesson in lessons" :key="lesson._id" class = "lessonCard">
                                 
                                 <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
@@ -83,9 +93,9 @@
                                 </div>
                                 
                             </div>
-                        </div>
-                        
+                        </div>  
                     </div>
+
                 </section>
                 
                 
@@ -243,34 +253,45 @@
                     showlesson: true,
                     cart: []    
                 },
+
                 //contains functions that control what the frontend does
                 //this is the current Vue instance so we can access the data variables
                 methods: {
 
                     //adds a lesson to the shopping cart
                     addToCart(lesson) {
-
+                        //searches the cart to see whether the lesson already exists
+                        //it compares the _id of each cart item with the selected lesson's _id
                         let existingLesson = this.cart.find(item => item._id === lesson._id);
 
+                        //if MongoDB idea is the same, then it exists
+                        //if it exists, increase its quantity by 1
                         if (existingLesson) {
                             existingLesson.quantity++;
                         } 
                         else {
+                            //adds a new quantity property with a value of 1
+                            //ensures Vue detects the new property and updates the HTML
                             this.$set(lesson, 'quantity', 1);
+                            //adds the lesson to the cart
                             this.cart.push(lesson);
                         }
 
+                        //reduces the available space by one
                         lesson.availableSpace -= 1;
                     },
 
+                    //checks whether a lesson has available spaces
                     canAddToCart(lesson){
                         return lesson.availableSpace > 0;
                     },
 
+                    //toggles between the lessons and the checkout section
                     showCheckout(){
                         this.showlesson = this.showlesson ? false: true;
                     },
 
+                    //removes one quantity of a lesson from the cart
                     removeOne(lesson){
                         lesson.quantity -= 1;
                         lesson.availableSpace++;
@@ -280,13 +301,20 @@
                         }
                     },
 
+                    //completely removes a lesson from the cart
                     removeAll(lesson){
+                        //restores all spaces back into the main lesson quantity
                         lesson.availableSpace += lesson.quantity;
 
+                        //searches the cart and returns the position of the item that has the matching _id as the lesson in cart
+                        //item is each lesson being checked in the cart
                         const index = this.cart.findIndex(item => item._id === lesson._id);
 
+                        //item we want to remove
+                        //how many times we want to remove it
                         this.cart.splice(index, 1);
 
+                        //if no items in the cart then show the lesson section
                         if(this.cart.length == 0){
                             this.showlesson = true;
                         }
@@ -295,40 +323,49 @@
                     checkPhone(value){
                         return /^[0-9]+$/.test(value);
                     },
+
                     checkName(value){
                         return /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(value);
                     },
+
                     checkEmail(value){
                         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
                     },
 
+                    //sorts lessons by their price (ascending or descending)
                     sortPrice(){
-                        this.lessons.sort((a,b) => {
-                            let priceA = parseFloat(a.price.replace('£', ''));
+                        //sort() method compares two lessons at a time
+                        //a and b represent each lesson object
+                        this.lessons.sort((a,b) => { //sorts an array. a and b are two lessons being compared at the time
+                            let priceA = parseFloat(a.price.replace('£', '')); //removes the symbol and parseFloat() converts the price text into a number
                             let priceB = parseFloat(b.price.replace('£', ''));
 
+                            //checks which order the user has selected
                             if (this.sortOrder == 'ascending') {
-                                return priceA - priceB;
+                                return priceA - priceB; //negative number
                             } 
                             else {
-                                return priceB - priceA;
+                                return priceB - priceA; //positive number
                             }
                         });
                     },
 
+                    //sorts lessons by their subject alphabetically (ascending or descending)
                     sortSubject(){
+                        //compares two lessons at a time
                         this.lessons.sort((a,b) => {
-                            let fa = a.subject.toLowerCase();
+                            let fa = a.subject.toLowerCase(); //lower case so the comparison is not affected by capital letters
                             let fb = b.subject.toLowerCase();
 
                             if(this.sortOrder == 'ascending'){
-                                if (fa < fb) {
-                                    return -1;
+                                //checks whether the first lesson's subject comes alphabetically after the second lesson's subject
+                                if (fa < fb) { 
+                                    return -1; //a comes before b alphabetically
                                 }
-                                if (fa > fb) {
-                                    return 1;
+                                if (fa > fb) { 
+                                    return 1; //a comes after b alphabetically
                                 }
-                                return 0;
+                                return 0; //both subjects are equal
                             }
 
                             else {
@@ -343,7 +380,9 @@
                         });
                     },
 
+                    //sorts lessons by their available space (ascending or descending)
                     sortSpace(){
+                        //a and b are provided by JS's sort() method
                         this.lessons.sort((a, b) => {
                             let fa = a.availableSpace;
                             let fb = b.availableSpace;
@@ -357,13 +396,14 @@
                         });
                     },
 
+                    //Sorts lessons by their location alphabetically (ascending or descending)
                     sortLocation(){
                         this.lessons.sort((a,b) => {
                             let fa = a.location.toLowerCase();
                             let fb = b.location.toLowerCase();
 
                             if(this.sortOrder == 'ascending'){
-                                if (fa < fb) {
+                                if (fa < fb) { 
                                     return -1;
                                 }
                                 if (fa > fb) {
@@ -384,6 +424,7 @@
                         });
                     },     
 
+                    //Decides which sorting function to call based on the selected sort option
                     sortlessons() {
                         if (this.sortOption == 'subject') {
                             this.sortSubject();
@@ -402,25 +443,40 @@
                         }
                     },
                     
+                    //Retrieves lessons from the backend 
+                    //Retrieves search results
                     async fetchLessons(){
+                        //fetch() sends a GET request to the backend
+                        //encodeURIComponent() safely encodes the search text so special characters and spaces work correctly.
                         const response = await fetch(`${this.backendURL}/lessons?search=${encodeURIComponent(this.searchQuery)}`);
-                        this.lessons = await response.json();
                         
+                        //converts JSON response into JS value (an array of lessons)
+                        //this.lessons stores the returned lessons
+                        this.lessons = await response.json();
                     },
                     
-
+                    //Displays lessons belonging to the teacher selected from the dropdown
                     async filterTeachers(){
+                        //if no teacher is selected it retrieves all lessons
                         if(this.selectedTeacher === ""){
                             this.fetchLessons();
-                            return;
+                            return; //stops function so it doesn't continue to the next fetch request
                         }
+
+                        //sends a GET request to retrieve lessons belonging to the selected teacher
                         const response = await fetch(`${this.backendURL}/teachers/${this.selectedTeacher}/lessons`);
                         this.lessons = await response.json();
                     },
 
+                    //Gets the teacher's full name using their ID
+                    //Each lesson stores a teacherId, not the teacher's full name
                     teacherName(teacherId){
+                        //searches the teachers array
+                        //looks for a teacher whose id matches the teacherId passed into the function
+                        //if found, it stores it in teacher
                         const teacher = this.teachers.find(teacher => teacher.id === teacherId);
 
+                        //if teacher exists, return first name and last name
                         if (teacher){
                             return `${teacher.firstName} ${teacher.lastName}`
                         } else {
@@ -428,33 +484,43 @@
                         }      
                     },
                     
+
+                    //Runs when the customer submits the checkout form
                     async submitForm(){
+
+                        //creates the order object containing the customer's details
                         const newOrder = {
                             name: this.order.firstName + " " + this.order.lastName,
                             email: this.order.email,
                             phone: this.order.phone,
                             city: this.order.city,
-                            lessons: this.cart.map(lesson => ({
+                            //loops through every lesson in the cart
+                            //creates a new object for each lesson containing only the needed information
+                            lessons: this.cart.map(lesson => ({ 
                                 lessonId: lesson._id,
                                 spaces: lesson.quantity
-                            }))
-                            
+                            }))  
                         };
 
                         try {
+                            //sends the order to the backend
                             const response = await fetch(`${this.backendURL}/orders`, {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
-                                body: JSON.stringify(newOrder)
+                                body: JSON.stringify(newOrder) //converts JS object to JSON so it can be sent in the request body
                             });
 
+                            //response.ok is true if the HTTP status indicates success (200–299).
                             if (!response.ok) {
                                 throw new Error('Failed to submit order');
                             }
 
+                            //update the available spaces in MongoDB
+                            //loops through every lesson in the shopping cart
                             for(const lesson of this.cart){
-                                const updatedSpace = lesson.availableSpace;
+                                const updatedSpace = lesson.availableSpace; //stores the updated available space
 
+                                //sends a PUT request to update the lesson in MongoDB
                                 const updatedResponse = await fetch(`${this.backendURL}/lessons/${lesson._id}`, {
                                     method: 'PUT',
                                     headers: {'Content-Type': 'application/json'},
@@ -468,16 +534,21 @@
 
                             alert("Order Submitted!");
 
+                            //clearing the checkout form
                             this.order.firstName = '';
                             this.order.lastName = '';
                             this.order.email = '';
                             this.order.phone = '';
                             this.order.city = '';
+
+                            //clear the cart and search filters
                             this.cart = [];
                             this.searchQuery = '';
                             this.selectedTeacher = '';
-                            this.fetchLessons();
+                            //retrieves all lessons again so the updated availability is displayed
+                            this.fetchLessons(); 
 
+                            //return to the lessons section
                             this.showlesson = true;
 
                         } catch (err) {
@@ -486,11 +557,15 @@
                     }
                 },
 
-
+                //computed properties calculate value based on the existing data
+                //Unlike normal methods, computed properties automatically recalculate when the data they depend on changes
                 computed: {
+
+                    //calculates the total number of lesson spaces in the cart
                     cartItemCount(){
                         let total = 0;
 
+                        //adds them together
                         for(const lesson of this.cart){
                             total += lesson.quantity;
                         }
@@ -498,10 +573,12 @@
                         return total || "";
                     },
 
+                    //checks whether the customer has added anything to the cart
                     canCheckout(){
                         return this.cart.length > 0;
                     },
 
+                    //Checks whether all the customer details have been entered correctly before allowing checkout
                     checkoutVisible(){
                         return this.checkName(this.order.firstName) && 
                         this.checkName(this.order.lastName) && 
@@ -511,10 +588,11 @@
                     }
                 },
                 
-                //fetch from backend
+                //fetch lessons and teachers from backend when the website first loads
+                //created() is Vue's lifecycle hook and automatically runs when the Vue instance is created
                 async created() {
                     const lessonResponse = await fetch(`${this.backendURL}/lessons`);
-                    this.lessons = await lessonResponse.json();
+                    this.lessons = await lessonResponse.json(); //converts the JSON response into JS data
 
                     const teacherResponse = await fetch(`${this.backendURL}/teachers`);
                     this.teachers = await teacherResponse.json();
