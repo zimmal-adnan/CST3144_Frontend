@@ -209,7 +209,7 @@ header{
     height: 15em;
 }
 
-.addToCartButtonClass, .checkoutPageButtonClass {
+.addToCartButtonClass, .checkoutPageButtonClass, .deleteButtonClass {
     margin-top: auto;
     display: flex;
     justify-content: center;

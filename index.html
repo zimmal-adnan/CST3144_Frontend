@@ -16,6 +16,7 @@
     <body>
         <div id = "app"> 
 
+            <!--Header-->
             <hr class = "outerLine" v-if="showlesson">
             <hr class = "innerLine" v-if="showlesson">
             <header v-if="showlesson">  
@@ -25,6 +26,7 @@
             <hr class = "outerLine" v-if="showlesson">
             <hr class = "innerLine" v-if="showlesson">
 
+            <!--Search Bar-->
             <div class="searchBar" v-if="showlesson">
                 <span class="fa-solid fa-magnifying-glass"></span>
                 <!--v-model connects the input field to the Vue variale (2-way data binding)-->
@@ -39,21 +41,23 @@
                 <section class="mainSection" v-if="showlesson">
 
                     <div class = "filterSection">
-                        <!--allows users to display lessons taught by a specific teacher-->
+
+                        <!--Teacher filter-->
                         <div class = "searchTeacher">
                             <select class = "teacherSelect" v-model="selectedTeacher" v-on:change="filterTeachers">
                                 <option value="">All Teachers</option>
-                                <!--loops through the teachers array and gives each option a unique identifier-->
-                                <!--:key helps Vue identify each option uniquely for traching when the list changes-->
-                                <!--:value determines what value is stored in selectedTeacherwhen the user selects an option-->
+                                <!--:value determines what value is stored in selectedTeacher-->
                                 <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
                                     {{teacher.firstName}} {{teacher.lastName}}
                                 </option>
                             </select>        
                         </div>
 
+
+                        <!--Sort-->
                         <div class = "selectSection">
-                            <!--v-model stores the selected sorting property-->
+
+                            <!--Selects sorting property-->
                             <select v-model="sortOption" class = "sortSelect" v-on:change="sortlessons">
                                 <option disabled value="">Sort</option>
                                 <option value="subject">Subject</option>
@@ -61,22 +65,25 @@
                                 <option value="availableSpace">Space</option>
                                 <option value="location">Location</option>
                             </select>
-                            <!--only displays dropdown is the user has selected a sorting property-->
+
+                            <!--Selects sorting direction-->
                             <select class = "optionSelect" v-if="sortOption" v-model="sortOrder" v-on:change="sortlessons">
                                 <option disabled value="">Order</option>
                                 <option value="ascending">Ascending</option>
                                 <option value="descending">Descending</option>
                             </select>
                         </div>
+
+
                     </div>
 
                     
-
+                    <!--All lessons-->
                     <div class = "mainlessons">
                         <div class = "lessonBox">
-                            <!--loops through the lessons array and creates a card for each lesson-->
+
+                            <!--Creates a card for each lesson-->
                             <!--:key gives each card a unique key using that lesson's MongoDB _id-->
-                            <!--when lessons array changes, Vue needs to know which lessons have changed, been added or removed-->
                             <div v-for="lesson in lessons" :key="lesson._id" class = "lessonCard">
                                 
                                 <img class = "lessonImage" v-bind:src="backendURL + '/' + lesson.image">
@@ -87,6 +94,7 @@
                                 <p>Price: {{lesson.price}}</p>
                                 <p>Available Space: {{lesson.availableSpace}} </p>
 
+                                <!--Add to Cart buttons-->
                                 <div class = "addToCartButtonClass">
                                     <button class = "addToCartButton" v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)">Add to Cart</button>
                                     <button class = "addToCartButtonDisabled" disabled = "disabled" v-else>Add to Cart</button>
@@ -187,16 +195,13 @@
                                         <h2 v-text="lesson.subject"></h2>
 
                                         <p>Teacher: {{teacherName(lesson.teacherId)}}</p>
-
                                         <p>{{lesson.description}}</p>
-
                                         <p>Location: <span v-html="lesson.location"></span></p>
-
                                         <p>Price: {{lesson.price}}</p>
+                                        <p>Amount: {{lesson.quantity}}</p>
 
-                                        <p>Amount Bought: {{lesson.quantity}}</p>
-
-                                        <div class = "addToCartButtonClass" style = "gap: 1em;">
+                                        <!--Delete Buttons-->
+                                        <div class = "deleteButtonClass" style = "gap: 1em;">
                                             <button class="deleteButton" v-on:click="removeOne(lesson)" style = "padding: 0.5em 0.8em; border-radius: 0.5em;">
                                                 Delete One
                                             </button>
@@ -258,40 +263,35 @@
                 //this is the current Vue instance so we can access the data variables
                 methods: {
 
-                    //adds a lesson to the shopping cart
+                    //Adds a lesson to the shopping cart
                     addToCart(lesson) {
-                        //searches the cart to see whether the lesson already exists
-                        //it compares the _id of each cart item with the selected lesson's _id
+
+                        //Searches the cart to see whether the lesson already exists
                         let existingLesson = this.cart.find(item => item._id === lesson._id);
 
-                        //if MongoDB idea is the same, then it exists
-                        //if it exists, increase its quantity by 1
                         if (existingLesson) {
                             existingLesson.quantity++;
                         } 
                         else {
-                            //adds a new quantity property with a value of 1
-                            //ensures Vue detects the new property and updates the HTML
+                            //Adds a new quantity property
                             this.$set(lesson, 'quantity', 1);
-                            //adds the lesson to the cart
                             this.cart.push(lesson);
                         }
 
-                        //reduces the available space by one
                         lesson.availableSpace -= 1;
                     },
 
-                    //checks whether a lesson has available spaces
+                    //Checks whether a lesson has available spaces
                     canAddToCart(lesson){
                         return lesson.availableSpace > 0;
                     },
 
-                    //toggles between the lessons and the checkout section
+                    //Toggles between lessons and checkout section
                     showCheckout(){
                         this.showlesson = this.showlesson ? false: true;
                     },
 
-                    //removes one quantity of a lesson from the cart
+                    //Removes one quantity of a lesson from the cart
                     removeOne(lesson){
                         lesson.quantity -= 1;
                         lesson.availableSpace++;
@@ -350,15 +350,13 @@
                         });
                     },
 
-                    //sorts lessons by their subject alphabetically (ascending or descending)
+                    //Sorts lessons by their subject alphabetically (ascending or descending)
                     sortSubject(){
-                        //compares two lessons at a time
                         this.lessons.sort((a,b) => {
-                            let fa = a.subject.toLowerCase(); //lower case so the comparison is not affected by capital letters
+                            let fa = a.subject.toLowerCase(); 
                             let fb = b.subject.toLowerCase();
 
                             if(this.sortOrder == 'ascending'){
-                                //checks whether the first lesson's subject comes alphabetically after the second lesson's subject
                                 if (fa < fb) { 
                                     return -1; //a comes before b alphabetically
                                 }
@@ -367,7 +365,6 @@
                                 }
                                 return 0; //both subjects are equal
                             }
-
                             else {
                                 if (fa < fb) {
                                     return 1;
@@ -380,18 +377,17 @@
                         });
                     },
 
-                    //sorts lessons by their available space (ascending or descending)
+                    //Sorts lessons by their available space (ascending or descending)
                     sortSpace(){
-                        //a and b are provided by JS's sort() method
                         this.lessons.sort((a, b) => {
                             let fa = a.availableSpace;
                             let fb = b.availableSpace;
 
                             if (this.sortOrder == 'ascending') {
-                                return fa - fb;
+                                return fa - fb; //negative number
                             } 
                             else {
-                                return fb - fa;
+                                return fb - fa; //positive number
                             }
                         });
                     },
@@ -443,30 +439,26 @@
                         }
                     },
                     
-                    //Retrieves lessons from the backend 
-                    //Retrieves search results
+                    //Retrieves lessons and search results from the backend 
                     async fetchLessons(){
-                        //fetch() sends a GET request to the backend
-                        //encodeURIComponent() safely encodes the search text so special characters and spaces work correctly.
+                        //sends a GET request to the backend
                         const response = await fetch(`${this.backendURL}/lessons?search=${encodeURIComponent(this.searchQuery)}`);
-                        
-                        //converts JSON response into JS value (an array of lessons)
-                        //this.lessons stores the returned lessons
                         this.lessons = await response.json();
                     },
+
                     
                     //Displays lessons belonging to the teacher selected from the dropdown
                     async filterTeachers(){
-                        //if no teacher is selected it retrieves all lessons
                         if(this.selectedTeacher === ""){
                             this.fetchLessons();
-                            return; //stops function so it doesn't continue to the next fetch request
+                            return; 
                         }
 
-                        //sends a GET request to retrieve lessons belonging to the selected teacher
+                        //sends a GET request
                         const response = await fetch(`${this.backendURL}/teachers/${this.selectedTeacher}/lessons`);
                         this.lessons = await response.json();
                     },
+
 
                     //Gets the teacher's full name using their ID
                     //Each lesson stores a teacherId, not the teacher's full name
@@ -588,8 +580,7 @@
                     }
                 },
                 
-                //fetch lessons and teachers from backend when the website first loads
-                //created() is Vue's lifecycle hook and automatically runs when the Vue instance is created
+                //Fetch lessons and teachers from backend
                 async created() {
                     const lessonResponse = await fetch(`${this.backendURL}/lessons`);
                     this.lessons = await lessonResponse.json(); //converts the JSON response into JS data
